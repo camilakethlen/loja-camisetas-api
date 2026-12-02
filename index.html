@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loja de Camisetas</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 24px; background: #111; color: #f5f5f5; }
+    h1 { margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .card { background: #1e1e1e; border-radius: 10px; padding: 16px; border: 1px solid #333; }
+    .card img { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; background: #2a2a2a; }
+    .preco { font-size: 1.2rem; font-weight: bold; color: #4ade80; margin: 10px 0; }
+    .tamanhos { font-size: 0.9rem; color: #ccc; }
+  </style>
+</head>
+<body>
+  <h1>Camisetas Disponíveis</h1>
+  <div id="produtos" class="grid">Carregando camisetas...</div>
+
+  <script>
+    const API_URL = "https://loja-camisetas-api.onrender.com";
+
+    async function carregarProdutos() {
+      const container = document.getElementById("produtos");
+      try {
+        const res = await fetch(`${API_URL}/produtos`);
+        if (!res.ok) throw new Error("Erro ao buscar produtos");
+        const dados = await res.json();
+        const lista = Array.isArray(dados) ? dados : (dados.produtos || []);
+
+        if (!lista.length) {
+          container.innerHTML = "<p>Nenhuma camiseta cadastrada no momento.</p>";
+          return;
+        }
+
+        container.innerHTML = lista.map(p => `
+          <div class="card">
+            <img src="${p.imagem_url || ""}" alt="${p.nome || "Camiseta"}" />
+            <h2>${p.nome || "Camiseta"}</h2>
+            <p>${p.descricao || ""}</p>
+            <div class="preco">R$ ${Number(p.preco || 0).toFixed(2).replace(".", ",")}</div>
+            <div class="tamanhos">Tamanhos: ${Array.isArray(p.tamanhos) ? p.tamanhos.join(", ") : "P, M, G, GG"}</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = `<p>Não foi possível carregar os produtos agora (${err.message}).</p>`;
+      }
+    }
+
+    carregarProdutos();
+  </script>
+</body>
+</html>
