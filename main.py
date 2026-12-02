@@ -9,6 +9,8 @@ from supabase import create_client, Client
 
 app = FastAPI(title="API Loja Camisetas")
 
+from fastapi.middleware.cors import CORSMiddleware
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
