@@ -24,10 +24,12 @@
     async function carregarProdutos() {
       const container = document.getElementById("produtos");
       try {
-        const res = await fetch(`${API_URL}/produtos`);
-        if (!res.ok) throw new Error("Erro ao buscar produtos");
+        const res = await fetch(`${API_URL}/catalogo`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const dados = await res.json();
-        const lista = Array.isArray(dados) ? dados : (dados.produtos || []);
+        const lista = Array.isArray(dados)
+          ? dados
+          : (dados.catalogo || dados.produtos || dados.itens || []);
 
         if (!lista.length) {
           container.innerHTML = "<p>Nenhuma camiseta cadastrada no momento.</p>";
